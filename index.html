@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الكلمة المختلفة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 15% 30%, rgba(138, 43, 226, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 70%, rgba(255, 0, 128, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(0, 191, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            animation: bgShift 20s ease-in-out infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Brand Logo Styles */
+        .brand-container {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            animation: slideInLeft 0.8s ease;
+            flex-direction: row-reverse;
+        }
+
+        .logo-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(0, 245, 255, 0.7);
+            box-shadow: 
+                0 0 30px rgba(0, 245, 255, 0.5),
+                0 0 60px rgba(255, 215, 0, 0.3),
+                inset 0 0 20px rgba(0, 245, 255, 0.2);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.5));
+        }
+
+        .logo-image:hover {
+            transform: scale(1.15) rotate(360deg);
+            box-shadow: 
+                0 0 40px rgba(0, 245, 255, 0.8),
+                0 0 80px rgba(255, 215, 0, 0.5),
+                inset 0 0 30px rgba(0, 245, 255, 0.3);
+            border-color: rgba(255, 215, 0, 0.9);
+        }
+
+        .brand-text {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            font-size: 4.5em;
+            font-weight: 900;
+            background: linear-gradient(45deg, 
+                #00f5ff 0%, 
+                #00d4ff 25%, 
+                #ffd700 50%, 
+                #ffed4e 75%, 
+                #00f5ff 100%);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 
+                0 0 25px rgba(0, 245, 255, 0.7),
+                0 0 50px rgba(0, 245, 255, 0.5),
+                0 0 75px rgba(255, 215, 0, 0.4);
+            animation: gradientFlow 4s ease infinite, textGlow 2s ease-in-out infinite alternate;
+            letter-spacing: 2px;
+            position: relative;
+            padding: 0 10px;
+            line-height: 1;
+        }
+
+        @keyframes gradientFlow {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+        }
+
+        @keyframes textGlow {
+            from {
+                text-shadow: 
+                    0 0 25px rgba(0, 245, 255, 0.7),
+                    0 0 50px rgba(0, 245, 255, 0.5),
+                    0 0 75px rgba(255, 215, 0, 0.4);
+            }
+            to {
+                text-shadow: 
+                    0 0 35px rgba(0, 245, 255, 0.9),
+                    0 0 70px rgba(0, 245, 255, 0.7),
+                    0 0 100px rgba(255, 215, 0, 0.6),
+                    0 0 120px rgba(255, 215, 0, 0.4);
+            }
+        }
+
+        .brand-text::before {
+            content: 'TWD';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 30%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                transparent 70%);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s ease-in-out infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes shine {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .brand-text::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                #00f5ff, 
+                #ffd700, 
+                #00f5ff, 
+                transparent);
+            border-radius: 2px;
+            filter: blur(1px);
+            animation: lineGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes lineGlow {
+            0%, 100% { 
+                opacity: 0.7;
+                transform: scaleX(0.9);
+            }
+            50% { 
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            z-index: 1;
+            animation: fadeInDown 1s ease;
+            margin-top: 100px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #ff0080, #ff8c00, #40e0d0, #8a2be2, #ff0080);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbowFlow 4s linear infinite;
+            text-shadow: 0 0 30px rgba(255, 0, 128, 0.3);
+            font-weight: 900;
+            letter-spacing: 3px;
+        }
+
+        @keyframes rainbowFlow {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        .header p {
+            font-size: 1.4em;
+            opacity: 0.95;
+            color: #40e0d0;
+            text-shadow: 0 0 10px rgba(64, 224, 208, 0.5);
+        }
+
+        /* مثال خارجي */
+        .example-container {
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 60px;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .example-box {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, rgba(255, 140, 0, 0.2) 0%, rgba(255, 69, 0, 0.2) 100%);
+            border: 3px solid rgba(255, 140, 0, 0.6);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            overflow: hidden;
+            animation: exampleGlow 3s ease-in-out infinite;
+            box-shadow: 0 15px 30px rgba(255, 140, 0, 0.4),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes exampleGlow {
+            0%, 100% { 
+                box-shadow: 0 15px 30px rgba(255, 140, 0, 0.4);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 20px 50px rgba(255, 140, 0, 0.7);
+                transform: scale(1.05);
+            }
+        }
+
+        .example-box:hover {
+            transform: translateY(-10px) rotateZ(-5deg) scale(1.1);
+            box-shadow: 0 25px 60px rgba(255, 140, 0, 0.8),
+                        0 0 50px rgba(255, 69, 0, 0.5);
+            border-color: rgba(255, 140, 0, 0.9);
+        }
+
+        .example-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            transform: scale(0);
+            transition: transform 0.6s;
+        }
+
+        .example-box:hover::before {
+            transform: scale(1);
+        }
+
+        .example-text {
+            font-size: 2.8em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff8c00, #ff4500, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: exampleTextPulse 2s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes exampleTextPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Game Grid */
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 25px;
+            max-width: 900px;
+            margin-bottom: 60px;
+            z-index: 1;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 30px;
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+        }
+
+        .game-box {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.2) 0%, rgba(255, 0, 128, 0.2) 100%);
+            border: 3px solid rgba(138, 43, 226, 0.5);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            overflow: hidden;
+            animation: boxFadeIn 0.8s ease backwards;
+        }
+
+        .game-box:nth-child(1) { animation-delay: 0.1s; }
+        .game-box:nth-child(2) { animation-delay: 0.15s; }
+        .game-box:nth-child(3) { animation-delay: 0.2s; }
+        .game-box:nth-child(4) { animation-delay: 0.25s; }
+        .game-box:nth-child(5) { animation-delay: 0.3s; }
+        .game-box:nth-child(6) { animation-delay: 0.35s; }
+        .game-box:nth-child(7) { animation-delay: 0.4s; }
+        .game-box:nth-child(8) { animation-delay: 0.45s; }
+        .game-box:nth-child(9) { animation-delay: 0.5s; }
+        .game-box:nth-child(10) { animation-delay: 0.55s; }
+
+        @keyframes boxFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5) rotateZ(180deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotateZ(0deg);
+            }
+        }
+
+        .game-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            transform: scale(0);
+            transition: transform 0.6s;
+        }
+
+        .game-box:hover::before {
+            transform: scale(1);
+        }
+
+        .game-box:hover {
+            transform: translateY(-15px) rotateZ(5deg) scale(1.1);
+            box-shadow: 0 20px 60px rgba(138, 43, 226, 0.6),
+                        0 0 40px rgba(255, 0, 128, 0.4);
+            border-color: rgba(138, 43, 226, 0.9);
+        }
+
+        .game-box.opened {
+            background: linear-gradient(135deg, rgba(40, 40, 40, 0.5) 0%, rgba(20, 20, 20, 0.5) 100%);
+            cursor: not-allowed;
+            opacity: 0.4;
+            transform: scale(0.9);
+            border-color: rgba(100, 100, 100, 0.3);
+        }
+
+        .game-box.opened:hover {
+            transform: scale(0.9);
+            box-shadow: none;
+        }
+
+        .box-number {
+            font-size: 3.5em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff0080, #8a2be2, #40e0d0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: numberPulse 2s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes numberPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .game-box.opened .box-number {
+            background: #555;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: none;
+        }
+
+        .prizes-section {
+            display: flex;
+            gap: 40px;
+            max-width: 1400px;
+            width: 100%;
+            z-index: 1;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .prize-container {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 25px;
+            padding: 35px;
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .punishment-container {
+            border-color: rgba(255, 0, 128, 0.3);
+        }
+
+        .prize-title {
+            font-size: 2.2em;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 900;
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .prize-container .prize-title {
+            background: linear-gradient(135deg, #ffd700, #40e0d0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .punishment-container .prize-title {
+            background: linear-gradient(135deg, #ff0080, #ff4500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .prize-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+
+        .prize-box {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, rgba(64, 224, 208, 0.15) 0%, rgba(138, 43, 226, 0.15) 100%);
+            border: 2px solid rgba(64, 224, 208, 0.4);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .punishment-container .prize-box {
+            background: linear-gradient(135deg, rgba(255, 0, 128, 0.15) 0%, rgba(255, 69, 0, 0.15) 100%);
+            border-color: rgba(255, 0, 128, 0.4);
+        }
+
+        .prize-box:hover {
+            transform: scale(1.15) rotateZ(-5deg);
+            box-shadow: 0 10px 40px rgba(64, 224, 208, 0.5);
+            border-color: rgba(64, 224, 208, 0.8);
+        }
+
+        .punishment-container .prize-box:hover {
+            box-shadow: 0 10px 40px rgba(255, 0, 128, 0.5);
+            border-color: rgba(255, 0, 128, 0.8);
+        }
+
+        .prize-box.opened {
+            background: linear-gradient(135deg, rgba(40, 40, 40, 0.5) 0%, rgba(20, 20, 20, 0.5) 100%);
+            border-color: rgba(100, 100, 100, 0.3);
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        .prize-box.opened:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .prize-number {
+            font-size: 2.5em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #40e0d0, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            z-index: 1;
+        }
+
+        .punishment-container .prize-number {
+            background: linear-gradient(135deg, #ff0080, #ff4500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .prize-box.opened .prize-number {
+            background: #555;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: modalFadeIn 0.4s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.98) 0%, rgba(15, 52, 96, 0.98) 100%);
+            border: 3px solid rgba(138, 43, 226, 0.5);
+            border-radius: 30px;
+            padding: 50px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes modalBounce {
+            0% {
+                transform: scale(0.3) rotateZ(-45deg);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.1) rotateZ(5deg);
+            }
+            100% {
+                transform: scale(1) rotateZ(0deg);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            background: linear-gradient(135deg, #ff0080 0%, #ff4500 100%);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 20px rgba(255, 0, 128, 0.5);
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            background: linear-gradient(135deg, #ff4500 0%, #ff0080 100%);
+            transform: rotate(90deg) scale(1.2);
+            box-shadow: 0 8px 30px rgba(255, 0, 128, 0.8);
+        }
+
+        .modal-icon {
+            font-size: 5em;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: iconSpin 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px currentColor);
+        }
+
+        @keyframes iconSpin {
+            0%, 100% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.2); }
+        }
+
+        .modal-title {
+            font-size: 2.8em;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff0080, #8a2be2, #40e0d0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(138, 43, 226, 0.5)); }
+            50% { filter: drop-shadow(0 0 30px rgba(138, 43, 226, 0.9)); }
+        }
+
+        .modal-text {
+            font-size: 1.8em;
+            color: white;
+            text-align: center;
+            padding: 40px;
+            line-height: 2;
+            background: rgba(138, 43, 226, 0.1);
+            border-radius: 20px;
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            text-shadow: 0 0 15px rgba(64, 224, 208, 0.3);
+            animation: textFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes textFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .words-section {
+            margin-top: 20px;
+        }
+
+        .words-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .word-item {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.2) 0%, rgba(64, 224, 208, 0.2) 100%);
+            border: 2px solid rgba(138, 43, 226, 0.4);
+            border-radius: 15px;
+            padding: 25px;
+            font-size: 1.6em;
+            color: #40e0d0;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .word-item:hover {
+            transform: translateX(-10px) scale(1.05);
+            border-color: rgba(138, 43, 226, 0.8);
+            box-shadow: 0 10px 40px rgba(138, 43, 226, 0.5);
+        }
+
+        .word-item.revealed {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 140, 0, 0.2) 100%);
+            border-color: rgba(255, 215, 0, 0.6);
+            color: #ffd700;
+            animation: revealShake 0.6s ease;
+        }
+
+        @keyframes revealShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotateZ(-5deg); }
+            75% { transform: translateX(10px) rotateZ(5deg); }
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #8a2be2 0%, #ff0080 100%);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .brand-container {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 20px;
+                justify-content: center;
+            }
+            
+            .header {
+                margin-top: 30px;
+            }
+            
+            .brand-text {
+                font-size: 3em;
+            }
+            
+            .logo-image {
+                width: 50px;
+                height: 50px;
+            }
+
+            .header h1 {
+                font-size: 2.2em;
+            }
+
+            .example-box {
+                width: 100px;
+                height: 100px;
+            }
+
+            .example-text {
+                font-size: 2.2em;
+            }
+
+            .game-container {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .box-number {
+                font-size: 2.5em;
+            }
+
+            .prize-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 10px;
+            }
+
+            .prize-number {
+                font-size: 1.8em;
+            }
+
+            .modal-content {
+                padding: 30px;
+            }
+
+            .modal-title {
+                font-size: 2em;
+            }
+
+            .modal-text {
+                font-size: 1.3em;
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .example-box {
+                width: 80px;
+                height: 80px;
+            }
+
+            .example-text {
+                font-size: 1.8em;
+            }
+
+            .game-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .prizes-section {
+                flex-direction: column;
+            }
+            
+            .prize-container {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Brand Logo -->
+    <div class="brand-container">
+        <img src="https://i.postimg.cc/cJrwWF80/ARB3.png" alt="شعار TWD" class="logo-image">
+        <div class="brand-text">TWD</div>
+    </div>
+
+    <div class="header">
+        <h1>🎯 لعبة الكلمة المختلفة 🎯</h1>
+        <p>اختر رقم واكتشف الكلمات المخفية!</p>
+    </div>
+
+    <!-- مثال خارجي صغير -->
+    <div class="example-container">
+        <div class="example-box" id="exampleBox">
+            <div class="example-text">مثال</div>
+        </div>
+    </div>
+
+    <div class="game-container" id="gameContainer"></div>
+
+    <div class="prizes-section">
+        <div class="prize-container">
+            <h3 class="prize-title">🏆 الجوائز</h3>
+            <div class="prize-grid" id="rewardsGrid"></div>
+        </div>
+        
+        <div class="prize-container punishment-container">
+            <h3 class="prize-title">⚠️ العقوبات</h3>
+            <div class="prize-grid" id="punishmentsGrid"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div class="modal-icon" id="modalIcon"></div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+<script>
+    const wordGroups = [
+        { title: "المجموعة 1", words: ["قرش", "حوت", "دلفين", "خفاش"], odd: "خفاش" },
+        { title: "المجموعة 2", words: ["أب", "أم", "خال", "ابن"], odd: "أم" },
+        { title: "المجموعة 3", words: ["عظام", "دماء", "لحم", "شحم"], odd: "دماء" },
+        { title: "المجموعة 4", words: ["نسور", "غربان", "حمامة", "صقور"], odd: "حمامة" },
+        { title: "المجموعة 5", words: ["طبيب", "رقيب", "استشاري", "اخصائي"], odd: "رقيب" },
+        { title: "المجموعة 6", words: ["طحين", "فخار", "طين", "تراب"], odd: "طحين" },
+        { title: "المجموعة 7", words: ["لبن", "زيت", "حبر", "ماء"], odd: "حبر" },
+        { title: "المجموعة 8", words: ["ممر", "شارع", "مدخل", "طريق"], odd: "مدخل" },
+        { title: "المجموعة 9", words: ["غواصة", "يخت", "قارب", "سفينة"], odd: "غواصة" },
+        { title: "المجموعة 10", words: ["مشاهد", "منتج", "مخرج", "ممثل"], odd: "مشاهد" }
+    ];
+
+    const exampleGroup = {
+        title: "مثال",
+        words: ["رسوم", "صدقة", "زكاة", "ضرائب"],
+        odd: "صدقة"
+    };
+
+        
+const rewards = [
+    "نيترو",
+    "نقطتين 2",
+    "نقطه 1",
+    "نقطه 1",
+    "نيترو",
+    "نقطه 1",
+    "نيترو",
+    "نقطه 1",
+    "نقطه 1",
+    "نقطه 1"
+];
+const punishments = [
+    "غني كوتي امور كوتي",
+    "انا سمكة 10 مرات",
+    "تغير الصورة من شات الديوانيه",
+    "تغير الصورة من شات الديوانيه",
+    "عقاب من الفائز",
+    "مرتده",
+    "مرتده",
+    "سماح",
+    "سماح",
+    "غيّر الصورة من شات الديوانيه"
+];
+
+        let openedBoxes = [];
+        let openedRewards = [];
+        let openedPunishments = [];
+        let revealedWords = {};
+
+        function initGame() {
+            const container = document.getElementById('gameContainer');
+            
+            // إضافة المربعات من 1 إلى 10 فقط
+            for (let i = 1; i <= 10; i++) {
+                const box = document.createElement('div');
+                box.className = 'game-box';
+                box.innerHTML = '<div class="box-number">' + i + '</div>';
+                box.onclick = function() { openGame(i - 1); };
+                container.appendChild(box);
+            }
+
+            // إضافة مستمع الحدث لمربع المثال الخارجي
+            const exampleBox = document.getElementById('exampleBox');
+            exampleBox.onclick = function() { showExample(); };
+
+            const rewardsGrid = document.getElementById('rewardsGrid');
+            for (let i = 0; i < rewards.length; i++) {
+                const box = document.createElement('div');
+                box.className = 'prize-box';
+                box.innerHTML = '<div class="prize-number">' + (i + 1) + '</div>';
+                box.onclick = function() { openReward(i); };
+                rewardsGrid.appendChild(box);
+            }
+
+            const punishmentsGrid = document.getElementById('punishmentsGrid');
+            for (let i = 0; i < punishments.length; i++) {
+                const box = document.createElement('div');
+                box.className = 'prize-box';
+                box.innerHTML = '<div class="prize-number">' + (i + 1) + '</div>';
+                box.onclick = function() { openPunishment(i); };
+                punishmentsGrid.appendChild(box);
+            }
+        }
+
+        function showExample() {
+            document.getElementById('modalIcon').textContent = '📚';
+            document.getElementById('modalTitle').textContent = 'مثال';
+
+            const wordsList = document.createElement('div');
+            wordsList.className = 'words-section';
+            const container = document.createElement('div');
+            container.className = 'words-list';
+            
+            for (let i = 0; i < exampleGroup.words.length; i++) {
+                const word = exampleGroup.words[i];
+                const item = document.createElement('div');
+                item.className = 'word-item';
+                
+                // في المثال، نجعل الكلمة المختلفة تظهر بشكل مباشر
+                if (word === exampleGroup.odd) {
+                    item.textContent = word;
+                    item.onclick = function() { 
+                        item.classList.add('revealed');
+                        item.textContent = word + ' ✓ (الكلمة مختلفة)';
+                        item.style.fontSize = '1.8em';
+                        item.style.color = '#ff0080';
+                    };
+                } else {
+                    item.textContent = word;
+                    item.onclick = function() { 
+                        item.style.backgroundColor = 'rgba(255, 0, 128, 0.3)';
+                        item.style.borderColor = '#ff0080';
+                        item.style.color = '#ff4757';
+                        
+                        setTimeout(() => {
+                            item.style.backgroundColor = '';
+                            item.style.borderColor = '';
+                            item.style.color = '#40e0d0';
+                        }, 1000);
+                    };
+                }
+                
+                container.appendChild(item);
+            }
+            
+            wordsList.appendChild(container);
+            document.getElementById('modalBody').innerHTML = '';
+            document.getElementById('modalBody').appendChild(wordsList);
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function openGame(index) {
+            if (openedBoxes.includes(index)) return;
+
+            openedBoxes.push(index);
+            const boxes = document.querySelectorAll('.game-box');
+            boxes[index].classList.add('opened');
+
+            const group = wordGroups[index];
+            document.getElementById('modalIcon').textContent = '📝';
+            document.getElementById('modalTitle').textContent = group.title;
+
+            const wordsList = document.createElement('div');
+            wordsList.className = 'words-section';
+            const container = document.createElement('div');
+            container.className = 'words-list';
+            
+            for (let i = 0; i < group.words.length; i++) {
+                const word = group.words[i];
+                const item = document.createElement('div');
+                item.className = 'word-item';
+                const key = index + '-' + i;
+                
+                if (revealedWords[key]) {
+                    item.classList.add('revealed');
+                    item.textContent = word === group.odd ? word + ' ✓ (الكلمة مختلفة)' : word;
+                } else {
+                    item.textContent = word;
+                    item.onclick = function() { revealWord(index, i, word, group.odd, item); };
+                }
+                
+                container.appendChild(item);
+            }
+            
+            wordsList.appendChild(container);
+            document.getElementById('modalBody').innerHTML = '';
+            document.getElementById('modalBody').appendChild(wordsList);
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function revealWord(groupIndex, wordIndex, word, oddWord, element) {
+            const key = groupIndex + '-' + wordIndex;
+            revealedWords[key] = true;
+            element.classList.add('revealed');
+            
+            if (word === oddWord) {
+                element.textContent = word + ' ✓ (الكلمة مختلفة)';
+                element.style.fontSize = '1.8em';
+                element.style.color = '#ff0080';
+            } else {
+                element.textContent = word;
+                element.style.color = '#ff4757';
+            }
+            element.onclick = null;
+        }
+
+        function openReward(index) {
+            if (openedRewards.includes(index)) return;
+            
+            openedRewards.push(index);
+            const boxes = document.querySelectorAll('#rewardsGrid .prize-box');
+            boxes[index].classList.add('opened');
+
+            document.getElementById('modalIcon').textContent = '🏆';
+            document.getElementById('modalTitle').textContent = 'الجائزة رقم ' + (index + 1);
+            document.getElementById('modalBody').innerHTML = '<div class="modal-text">' + rewards[index] + '</div>';
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function openPunishment(index) {
+            if (openedPunishments.includes(index)) return;
+            
+            openedPunishments.push(index);
+            const boxes = document.querySelectorAll('#punishmentsGrid .prize-box');
+            boxes[index].classList.add('opened');
+
+            document.getElementById('modalIcon').textContent = '⚠️';
+            document.getElementById('modalTitle').textContent = 'العقوبة رقم ' + (index + 1);
+            document.getElementById('modalBody').innerHTML = '<div class="modal-text">' + punishments[index] + '</div>';
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        window.onclick = function(event) {
+            if (event.target === document.getElementById('modal')) {
+                closeModal();
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
